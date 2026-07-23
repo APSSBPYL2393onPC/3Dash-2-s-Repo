@@ -251,19 +251,19 @@ public class PlayerScript : MonoBehaviour
 		{
 			if (Mathf.Sign(grav) == -1f)
 			{
-				onGround = Physics.CheckBox(groundCheck.position, new Vector3(0.5f, 0.01f, 0.5f) * base.transform.localScale.y, base.transform.rotation, groundLayer);
+				onGround = Physics.CheckBox(groundCheck.position, new Vector3(0.5f, 0.01f, 0.5f) * base.transform.localScale.y, base.transform.rotation, groundLayer) && !MegahackManager.noclipEnabled;
 			}
 			else
 			{
 				// && !MegahackManager.noclipEnabled
-				onGround = Physics.CheckBox(ceilingCheck.position, new Vector3(0.5f, 0.01f, 0.5f) * base.transform.localScale.y, base.transform.rotation, groundLayer);
+				onGround = Physics.CheckBox(ceilingCheck.position, new Vector3(0.5f, 0.01f, 0.5f) * base.transform.localScale.y, base.transform.rotation, groundLayer) && !MegahackManager.noclipEnabled;
 			}
 
-			//RaycastHit groundCast;
+			RaycastHit groundCast;
 
-			//onGround = Physics.BoxCast(transform.position, new Vector3(0.02f, 0.01f, 0.02f), -transform.up * -Mathf.Sign(grav), out groundCast, transform.rotation, CubeCollider.bounds.extents.y, groundLayer) && MegahackManager.noclipEnabled;
-//!MegahackManager.noclipEnabled
-			if (onGround)
+			onGround = Physics.BoxCast(transform.position, new Vector3(0.5f, 0.01f, 0.5f) * base.transform.localScale.y, -transform.up * -Mathf.Sign(grav), out groundCast, transform.rotation, CubeCollider.bounds.extents.y, groundLayer) && MegahackManager.noclipEnabled;
+
+			if (onGround && !MegahackManager.noclipEnabled)
 			{
 				if (grav < 0f)
 				{
@@ -285,15 +285,12 @@ public class PlayerScript : MonoBehaviour
 					onGround = false;
 				}
 			}
-			//if (onGround && MegahackManager.noclipEnabled && ((vsp <= 0f && grav < 0f) || (vsp >= 0f && grav > 0f)))
-			//{
-				//Vector3 localExtents = transform.TransformDirection(CubeCollider.bounds.extents);
-				//Vector3 localPoint = transform.TransformDirection(groundCast.point);
+			if (onGround && MegahackManager.noclipEnabled && ((vsp <= 0f && grav < 0f) || (vsp >= 0f && grav > 0f)))
+			{
+				vsp = 0f;
 
-				//vsp = 0f;
-
-				//transform.position = Utils.ChangeY(transform.position, localPoint.y + localExtents.y);
-			//}
+				transform.position = Utils.ChangeY(transform.position, groundCast.point.y + (CubeCollider.bounds.extents.y * -Mathf.Sign(grav)));
+			}
 			if (jumpInput && onGround)
 			{
 				vsp = velocityForHeight(2.133f);
